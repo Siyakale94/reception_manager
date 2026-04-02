@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard - Clinic Queue</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <h1>🩺 Doctor Dashboard</h1>
+                <span class="header-badge" id="doctor-name">Dr. Demo</span>
+            </div>
+            <div class="header-right">
+                <span class="date-display" id="current-date"></span>
+                <button class="btn-settings" id="settings-btn">⚙️ Settings</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Doctor Availability Toggle -->
+            <div class="availability-card" id="availability-card">
+                <div class="availability-content">
+                    <div class="availability-info">
+                        <span class="availability-icon" id="availability-icon">🟢</span>
+                        <div class="availability-text">
+                            <span class="availability-status" id="availability-status">Available</span>
+                            <span class="availability-hint">Patients can see this status</span>
+                        </div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="availability-toggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="stats-bar">
+                <div class="stat-card">
+                    <span class="stat-icon">👥</span>
+                    <div class="stat-info">
+                        <span class="stat-value" id="total-today">0</span>
+                        <span class="stat-label">Total Today</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon">✅</span>
+                    <div class="stat-info">
+                        <span class="stat-value" id="completed-count">0</span>
+                        <span class="stat-label">Completed</span>
+                    </div>
+                </div>
+                <div class="stat-card highlight">
+                    <span class="stat-icon">⏳</span>
+                    <div class="stat-info">
+                        <span class="stat-value" id="waiting-count">0</span>
+                        <span class="stat-label">Waiting</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon">🚶</span>
+                    <div class="stat-info">
+                        <span class="stat-value" id="walkin-count">0</span>
+                        <span class="stat-label">Walk-ins</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two Column Layout -->
+            <div class="content-grid">
+                <!-- Current Patient -->
+                <section class="current-patient-section">
+                    <h2>Current Patient</h2>
+                    <div class="current-patient-card" id="current-patient-card">
+                        <div class="no-patient" id="no-current-patient">
+                            <span class="icon">🩺</span>
+                            <p>No patient currently</p>
+                            <span class="hint">Click "Next Patient" from the queue</span>
+                        </div>
+                        <div class="patient-details hidden" id="current-patient-details">
+                            <div class="patient-avatar" id="patient-avatar">P</div>
+                            <h3 id="patient-name">--</h3>
+                            <p class="patient-phone" id="patient-phone">--</p>
+                            <div class="patient-meta">
+                                <span class="tag" id="appt-type">Scheduled</span>
+                                <span class="time" id="appt-time">--</span>
+                            </div>
+                            <button class="btn-write-rx" id="write-rx-btn" onclick="openPrescriptionModal()">℞ Write Prescription</button>
+                            <button class="btn-complete" id="complete-btn">✓ Complete Consultation</button>
+                        </div>
+                    </div>
+
+                    <!-- Patient History -->
+                    <div class="history-section" id="history-section">
+                        <h3>Patient History</h3>
+                        <div class="history-list" id="history-list">
+                            <p class="empty-text">Select a patient to view history</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Queue List -->
+                <section class="queue-section">
+                    <div class="section-header">
+                        <h2>Queue</h2>
+                        <button class="btn-add-walkin" id="add-walkin-btn">+ Walk-in</button>
+                    </div>
+                    <!-- Date Tabs -->
+                    <div class="date-tabs">
+                        <button class="date-tab active" data-date="today" id="tab-today">Today</button>
+                        <button class="date-tab" data-date="tomorrow" id="tab-tomorrow">Tomorrow</button>
+                    </div>
+                    <div class="queue-list" id="queue-list">
+                        <!-- Populated by JS -->
+                    </div>
+                    <div class="empty-queue hidden" id="empty-queue">
+                        <span class="icon">📋</span>
+                        <p id="empty-queue-text">No appointments scheduled</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Clinic Settings</h3>
+                    <button class="modal-close" onclick="closeModal('settings-modal')">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="input-group">
+                        <label for="clinic-name">Clinic Name</label>
+                        <input type="text" id="clinic-name" placeholder="Enter clinic name">
+                    </div>
+                    <div class="input-group">
+                        <label for="doctor-name-input">Doctor Name</label>
+                        <input type="text" id="doctor-name-input" placeholder="Enter doctor name">
+                    </div>
+                    <div class="input-group">
+                        <label>Consultation Duration</label>
+                        <div class="duration-options">
+                            <button class="duration-btn" data-duration="15">15 min</button>
+                            <button class="duration-btn" data-duration="20">20 min</button>
+                            <button class="duration-btn" data-duration="30">30 min</button>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="start-time">Opening Time</label>
+                            <input type="time" id="start-time" value="09:00">
+                        </div>
+                        <div class="input-group">
+                            <label for="end-time">Closing Time</label>
+                            <input type="time" id="end-time" value="18:00">
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="break-start">Break Start</label>
+                            <input type="time" id="break-start" value="13:00">
+                        </div>
+                        <div class="input-group">
+                            <label for="break-end">Break End</label>
+                            <input type="time" id="break-end" value="14:00">
+                        </div>
+                    </div>
+                    <!-- Working Hours Display -->
+                    <div class="working-hours-container">
+                        <span class="icon">🕒</span>
+                        <span id="total-working-hours">Calculating...</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeModal('settings-modal')">Cancel</button>
+                    <button class="btn-primary" id="save-settings-btn">Save Settings</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Walk-in Modal -->
+        <div id="walkin-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Add Walk-in Patient</h3>
+                    <button class="modal-close" onclick="closeModal('walkin-modal')">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="input-group">
+                        <label for="walkin-phone">Mobile Number</label>
+                        <input type="tel" id="walkin-phone" placeholder="Enter 10-digit number" maxlength="10">
+                    </div>
+                    <div class="input-group">
+                        <label for="walkin-name">Patient Name</label>
+                        <input type="text" id="walkin-name" placeholder="Enter patient name">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeModal('walkin-modal')">Cancel</button>
+                    <button class="btn-primary" id="confirm-walkin-btn">Add Patient</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prescription Modal -->
+        <div id="prescription-modal" class="modal hidden">
+            <div class="modal-content modal-content--wide">
+                <div class="modal-header rx-header">
+                    <div class="rx-header-left">
+                        <span class="rx-symbol">℞</span>
+                        <h3>Write Prescription</h3>
+                    </div>
+                    <button class="modal-close" onclick="closeModal('prescription-modal')">&times;</button>
+                </div>
+                <div class="modal-body rx-body">
+
+                    <!-- Patient Info Banner -->
+                    <div class="rx-patient-banner" id="rx-patient-banner">
+                        <span class="rx-patient-icon">👤</span>
+                        <div>
+                            <span class="rx-patient-name" id="rx-patient-name">-</span>
+                            <span class="rx-patient-phone" id="rx-patient-phone">-</span>
+                        </div>
+                    </div>
+
+                    <!-- Diagnosis -->
+                    <div class="input-group">
+                        <label for="rx-diagnosis">Diagnosis / Complaints</label>
+                        <textarea id="rx-diagnosis" rows="2" placeholder="e.g., Viral fever, Hypertension follow-up..."></textarea>
+                    </div>
+
+                    <!-- Medications -->
+                    <div class="rx-medications-section">
+                        <div class="rx-medications-header">
+                            <label>Medications</label>
+                            <button type="button" class="btn-add-med" onclick="addMedicationRow()">+ Add Medicine</button>
+                        </div>
+                        <div id="rx-medications-list">
+                            <!-- Rows added dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="input-group">
+                        <label for="rx-notes">Advice / Additional Notes</label>
+                        <textarea id="rx-notes" rows="2" placeholder="e.g., Rest for 3 days, avoid cold food..."></textarea>
+                    </div>
+
+                    <!-- Follow Up -->
+                    <div class="input-group">
+                        <label for="rx-followup">Follow-up Date (optional)</label>
+                        <input type="date" id="rx-followup" min="">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeModal('prescription-modal')">Cancel</button>
+                    <button class="btn-primary" id="save-rx-btn">💾 Save Prescription</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div id="toast" class="toast hidden">
+            <span id="toast-message"></span>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

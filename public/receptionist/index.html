@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receptionist Dashboard - Clinic Queue</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <h1>🏥 Clinic Queue</h1>
+                <span class="header-badge">Receptionist</span>
+            </div>
+            <div class="header-right">
+                <span class="date-display" id="current-date"></span>
+                <span class="time-display" id="current-time"></span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Left Panel: Queue -->
+            <section class="queue-panel">
+                <div class="panel-header">
+                    <h2>Appointments</h2>
+                    <div class="queue-stats">
+                        <span class="stat"><span id="waiting-count">0</span> waiting</span>
+                        <span class="stat"><span id="completed-count">0</span> completed</span>
+                    </div>
+                </div>
+
+                <!-- Date Tabs -->
+                <div class="date-tabs">
+                    <button class="date-tab active" data-date="today" id="tab-today">Today</button>
+                    <button class="date-tab" data-date="tomorrow" id="tab-tomorrow">Tomorrow</button>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <button class="btn-action" id="add-walkin-btn">
+                        <span class="icon">➕</span> Walk-in
+                    </button>
+                    <button class="btn-action" id="add-delay-btn">
+                        <span class="icon">⏱️</span> Add Delay
+                    </button>
+                    <button class="btn-action" id="refresh-btn">
+                        <span class="icon">🔄</span> Refresh
+                    </button>
+                </div>
+
+                <!-- Delay Banner -->
+                <div class="delay-banner hidden" id="delay-banner">
+                    <span class="icon">⏱️</span>
+                    <span>Total delay today: <strong id="total-delay">0</strong> minutes</span>
+                </div>
+
+                <!-- Queue List -->
+                <div class="queue-list" id="queue-list">
+                    <!-- Populated by JS -->
+                </div>
+
+                <div class="empty-queue hidden" id="empty-queue">
+                    <span class="empty-icon">📋</span>
+                    <p id="empty-queue-text">No appointments for today</p>
+                </div>
+            </section>
+
+            <!-- Right Panel: Details & Actions -->
+            <aside class="details-panel">
+                <!-- Current Patient Card -->
+                <div class="current-patient-card" id="current-patient-card">
+                    <h3>Currently with Doctor</h3>
+                    <div class="patient-info" id="current-patient-info">
+                        <span class="empty-text">No patient currently</span>
+                    </div>
+                </div>
+
+                <!-- Doctor Status -->
+                <div class="doctor-status-card" id="doctor-status-card">
+                    <div class="doctor-status-content">
+                        <span class="doctor-status-icon" id="doctor-status-icon">🟢</span>
+                        <div class="doctor-status-text">
+                            <span class="doctor-status-label">Doctor Status</span>
+                            <span class="doctor-status-value" id="doctor-status-value">Available</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Time Blocks -->
+                <div class="time-blocks-card">
+                    <h3>Time Blocks</h3>
+                    <button class="btn-secondary" id="add-block-btn">+ Block Time</button>
+                    <div class="blocks-list" id="blocks-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Clinic Info -->
+                <div class="clinic-info-card">
+                    <h3>Clinic Settings</h3>
+                    <div class="info-row">
+                        <span class="label">Slot Duration</span>
+                        <span class="value" id="slot-duration">15 mins</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Hours</span>
+                        <span class="value" id="clinic-hours">9:00 AM - 6:00 PM</span>
+                    </div>
+                    <a href="/doctor" class="link">Open Doctor Dashboard →</a>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Walk-in Modal -->
+        <div id="walkin-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Add Walk-in Patient</h3>
+                    <button class="modal-close" onclick="closeModal('walkin-modal')">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="input-group">
+                        <label for="walkin-phone">Mobile Number</label>
+                        <input type="tel" id="walkin-phone" placeholder="Enter 10-digit number" maxlength="10">
+                    </div>
+                    <div class="input-group">
+                        <label for="walkin-name">Patient Name</label>
+                        <input type="text" id="walkin-name" placeholder="Enter patient name">
+                    </div>
+                    <div class="walkin-warning hidden" id="walkin-warning">
+                        <span class="icon">⚠️</span>
+                        <span id="walkin-warning-text"></span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeModal('walkin-modal')">Cancel</button>
+                    <button class="btn-primary" id="confirm-walkin-btn">Add to Queue</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delay Modal -->
+        <div id="delay-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Add Delay Buffer</h3>
+                    <button class="modal-close" onclick="closeModal('delay-modal')">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p class="modal-description">Add extra wait time to all appointments. This will update all patient
+                        wait times.</p>
+                    <div class="delay-options">
+                        <button class="delay-btn" data-minutes="5">+5 min</button>
+                        <button class="delay-btn" data-minutes="10">+10 min</button>
+                        <button class="delay-btn" data-minutes="15">+15 min</button>
+                        <button class="delay-btn" data-minutes="30">+30 min</button>
+                    </div>
+                    <div class="input-group">
+                        <label for="custom-delay">Or enter custom minutes</label>
+                        <input type="number" id="custom-delay" placeholder="Enter minutes" min="1" max="120">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeModal('delay-modal')">Cancel</button>
+                    <button class="btn-primary" id="confirm-delay-btn">Add Delay</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Block Time Modal -->
+        <div id="block-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Block Time Slot</h3>
+                    <button class="modal-close" onclick="closeModal('block-modal')">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="input-group">
+                        <label for="block-date">Date</label>
+                        <select id="block-date">
+                            <option value="today">Today</option>
+                            <option value="tomorrow">Tomorrow</option>
+                        </select>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-group">
+                            <label for="block-start">Start Time</label>
+                            <input type="time" id="block-start" value="13:00">
+                        </div>
+                        <div class="input-group">
+                            <label for="block-end">End Time</label>
+                            <input type="time" id="block-end" value="14:00">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="block-reason">Reason (optional)</label>
+                        <input type="text" id="block-reason" placeholder="e.g., Lunch break, Meeting">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeModal('block-modal')">Cancel</button>
+                    <button class="btn-primary" id="confirm-block-btn">Block Time</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div id="toast" class="toast hidden">
+            <span id="toast-message"></span>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

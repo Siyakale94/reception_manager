@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Clinic Queue - Patient App</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Login Screen -->
+        <div id="login-screen" class="screen active">
+            <div class="logo-container">
+                <div class="logo">
+                    <span class="logo-icon">🏥</span>
+                </div>
+                <h1>Clinic Queue</h1>
+                <p class="subtitle">Skip the waiting room</p>
+                <button id="install-btn-landing" class="btn-secondary hidden" style="margin-top: 20px;">
+                    ⬇️ Install App
+                </button>
+            </div>
+
+            <div class="login-form">
+                <div class="input-group">
+                    <label for="phone">Mobile Number</label>
+                    <div class="phone-input">
+                        <span class="country-code">+91</span>
+                        <input type="tel" id="phone" placeholder="Enter your mobile number" maxlength="10"
+                            pattern="[0-9]*" inputmode="numeric">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="name">Your Name</label>
+                    <input type="text" id="name" placeholder="Enter your full name">
+                </div>
+                <button id="login-btn" class="btn-primary">Continue</button>
+            </div>
+        </div>
+
+        <!-- Main Screen with Tabs -->
+        <div id="main-screen" class="screen">
+            <!-- Header -->
+            <header class="app-header">
+                <h1>Clinic Queue</h1>
+                <div class="user-info" id="user-info">
+                    <button id="install-btn-header" class="btn-icon hidden" title="Install App">⬇️</button>
+                    <span id="user-name"></span>
+                    <button id="logout-btn" class="btn-icon">↩</button>
+                </div>
+            </header>
+
+            <!-- Tab Navigation -->
+            <nav class="tab-nav">
+                <button class="tab-btn active" data-tab="book">Book</button>
+                <button class="tab-btn" data-tab="status">My Queue</button>
+                <button class="tab-btn" data-tab="rx">Prescriptions</button>
+                <button class="tab-btn" data-tab="history">History</button>
+            </nav>
+
+            <!-- Book Tab -->
+            <div id="book-tab" class="tab-content active">
+                <!-- Doctor Status Card -->
+                <div class="doctor-status-banner" id="doctor-status-banner">
+                    <span class="doctor-status-icon" id="patient-doctor-icon">🟢</span>
+                    <div class="doctor-status-info">
+                        <span class="doctor-status-name" id="patient-doctor-name">Doctor</span>
+                        <span class="doctor-status-text" id="patient-doctor-status">Available</span>
+                    </div>
+                </div>
+
+                <div class="date-selector">
+                    <button class="date-btn active" data-date="today">Today</button>
+                    <button class="date-btn" data-date="tomorrow">Tomorrow</button>
+                </div>
+
+                <div class="slots-container">
+                    <h3>Available Time Slots</h3>
+                    <p class="selected-date-label" id="selected-date-label"></p>
+                    <div id="slots-grid" class="slots-grid">
+                        <!-- Slots populated by JS -->
+                    </div>
+                    <div id="no-slots" class="no-slots hidden">
+                        <span class="empty-icon">📅</span>
+                        <p>No available slots for this day</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Tab -->
+            <div id="status-tab" class="tab-content">
+                <div id="no-appointment" class="empty-state">
+                    <span class="empty-icon"></span>
+                    <h3>No Active Appointment</h3>
+                    <p>Book an appointment to see your queue status</p>
+                    <button class="btn-primary" onclick="switchTab('book')">Book Now</button>
+                </div>
+
+                <div id="queue-status" class="queue-status hidden">
+                    <div class="status-card">
+                        <div class="position-circle">
+                            <span class="position-number" id="position-number">-</span>
+                            <span class="position-label">in queue</span>
+                        </div>
+
+                        <div class="status-details">
+                            <div class="detail-row">
+                                <span class="label">Your Appointment</span>
+                                <span class="value" id="appt-time">--:--</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Estimated Wait</span>
+                                <span class="value highlight" id="wait-time">-- mins</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Status</span>
+                                <span class="value status-badge" id="appt-status">--</span>
+                            </div>
+                        </div>
+
+                        <div class="current-patient" id="current-patient">
+                            <span class="label">Currently with doctor:</span>
+                            <span class="value" id="current-patient-name">--</span>
+                        </div>
+                    </div>
+
+                    <div class="notification-pref">
+                        <h4>Notify Me</h4>
+                        <p>Get alerted before your turn</p>
+                        <div class="alert-options">
+                            <button class="alert-btn" data-minutes="15">15 min</button>
+                            <button class="alert-btn active" data-minutes="30">30 min</button>
+                            <button class="alert-btn" data-minutes="45">45 min</button>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn-secondary" id="reschedule-btn">Reschedule</button>
+                        <button class="btn-danger" id="cancel-btn">Cancel</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prescriptions Tab -->
+            <div id="rx-tab" class="tab-content">
+                <div class="rx-tab-header">
+                    <h3>My Prescriptions</h3>
+                    <p class="rx-tab-subtitle">Tap any prescription to download the PDF</p>
+                </div>
+                <div id="rx-list" class="rx-list">
+                    <!-- Populated by JS -->
+                </div>
+                <div id="no-rx" class="empty-state hidden">
+                    <span class="empty-icon">💊</span>
+                    <h3>No Prescriptions Yet</h3>
+                    <p>Your doctor's prescriptions will appear here</p>
+                </div>
+                <div id="rx-loading" class="rx-loading">
+                    <span>Loading prescriptions…</span>
+                </div>
+            </div>
+
+            <!-- History Tab -->
+            <div id="history-tab" class="tab-content">
+                <div id="history-list" class="history-list">
+                    <!-- Populated by JS -->
+                </div>
+                <div id="no-history" class="empty-state hidden">
+                    <span class="empty-icon">📋</span>
+                    <h3>No Past Appointments</h3>
+                    <p>Your appointment history will appear here</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Confirmation Modal -->
+        <div id="booking-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Confirm Booking</h3>
+                    <button class="modal-close" onclick="closeModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="booking-summary">
+                        <div class="summary-row">
+                            <span class="label">Date</span>
+                            <span class="value" id="modal-date">--</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="label">Time</span>
+                            <span class="value" id="modal-time">--</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="label">Doctor</span>
+                            <span class="value" id="modal-doctor">--</span>
+                        </div>
+                    </div>
+                    <div class="alert-setting">
+                        <label>Alert me before my turn:</label>
+                        <select id="alert-before">
+                            <option value="15">15 minutes</option>
+                            <option value="30" selected>30 minutes</option>
+                            <option value="45">45 minutes</option>
+                            <option value="60">1 hour</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button class="btn-primary" id="confirm-booking-btn">Confirm Booking</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="toast hidden">
+            <span id="toast-message"></span>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
